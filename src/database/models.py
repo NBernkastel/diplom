@@ -3,6 +3,11 @@ from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 
 from src.database.db_config import Base
 
+class User(Base):
+    __tablename__ = 'user'
+    chat_id = Column(Integer, primary_key=True)
+    difficulty = Column(Integer, default=50)
+    new_card_per_day = Column(Integer, default=5)
 
 class Topic(Base):
     __tablename__ = "topic"
@@ -38,7 +43,6 @@ class UserWord(Base):
     id = Column(Integer, primary_key=True, index=True)
     word_id = Column(Integer, ForeignKey(Word.id))
     user_id = Column(String)
-    frequency = Column(Integer)
     progress = Column(Integer, default=0)
     latest_study = Column(DateTime)
 

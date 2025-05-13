@@ -18,7 +18,7 @@ class UserWordService:
         self.repo = repo
 
     async def get_user_words(self, user_id: str):
-        return await self.repo.get_all_by_filter([UserWord.user_id == user_id], UserWord.frequency.desc())
+        return await self.repo.get_all_by_filter([UserWord.user_id == user_id], UserWord.progress.desc())
 
     async def get_user_word(self, user_id: str, word_id: int) -> UserWord:
         try:
@@ -31,24 +31,11 @@ class UserWordService:
     async def get_user_words_for_study(self, user_id: str, topic_id: int | None):
         try:
             if not topic_id:
-                user_words = await self.repo.get_all_by_filter([UserWord.user_id == user_id], UserWord.progress.desc())
+                user_words = await self.repo.get_all_by_filter([UserWord.user_id == user_id, UserWord.progress == 0], UserWord.latest_study.desc())
             else:
                 user_words = await self.repo.get_all_by_filter(
                     [UserWord.user_id == user_id], UserWord.progress.desc())
-            words_for_study = []
-            time_now = datetime.now()
-
-            for user_word in user_words:
-                if user_word.latest_study:
-                    time_delta = time_now - user_word.latest_study
-                    seconds = time_delta.seconds
-                else:
-                    seconds = 86400
-
-                if user_word.progress < 3 and seconds >= 86400 and len(words_for_study) < 4:
-                    words_for_study.append(user_word)
-
-            return words_for_study
+            return user_words
         except BaseException as e:
             logger.info(f'[GET USER WORDS FOR STUDY] ERROR: {e}')
 
@@ -71,7 +58,6 @@ class UserWordService:
         try:
             en_value = new_word.get('enValue', None)
             ru_value = new_word.get('ruValue', None)
-            frequency = new_word.get('frequency', 0)
 
             is_new = False
 
@@ -88,11 +74,7 @@ class UserWordService:
                 is_new = True
             user_word = await self.get_user_word(user_id=user_id, word_id=word.id)
             if not user_word:
-                await self.repo.add_one({'word_id': word.id, 'user_id': user_id, 'frequency': frequency})
-            else:
-                user_word_frequency = user_word.frequency + frequency
-                await self.repo.update_one([UserWord.user_id == user_id, UserWord.word_id == word.id],
-                                           {'frequency': user_word_frequency, })
+                await self.repo.add_one({'word_id': word.id, 'user_id': user_id})
 
             return is_new
         except BaseException as e:
