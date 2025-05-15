@@ -7,7 +7,7 @@ from typing import Annotated, List
 from fastapi import APIRouter, File, UploadFile, Depends
 from src.config.instance import UPLOAD_DIR
 from src.database.models import UserWord
-from src.schemes.schemas import Audio, UserWordDumpSchema, WordsIdsSchema, YoutubeLink
+from src.schemes.schemas import Audio, UserWordDumpSchema, YoutubeLink, WordIdSchema
 from src.utils.dependenes.file_service_fabric import file_service_fabric
 from src.utils.dependenes.user_word_fabric import user_word_service_fabric
 from src.services.audio_service import AudioService
@@ -26,59 +26,23 @@ logging.basicConfig(level=logging.INFO)
 async def get_user_words(user_id: str,
                          user_words_service: Annotated[UserWordService, Depends(user_word_service_fabric)]):
     user_words: [UserWord] = await user_words_service.get_user_words(user_id)
-    words = [x.word for x in user_words]
-    subtopics = {}
-    topics = []
-    subtopics_words = {}
-    non_subtopics_words = []
-    for word in words:
-        if word.topic not in topics:
-            topics.append(word.topic)
-        if word.subtopic not in subtopics:
-            subtopics[word.subtopic] = 1
-        else:
-            subtopics[word.subtopic] += 1
-    for word in words:
-        add_word = {
-            "ruValue": word.ruValue,
-            "enValue": word.enValue,
-            "id": word.id,
-            "pictureLink": word.pictureLink,
-            "audioLink": word.audioLink
-        }
-        if word.subtopic not in subtopics_words:
-            if word.subtopic in subtopics:
-                if subtopics[word.subtopic] >= 8:
-                    subtopics_words[word.subtopic] = [add_word]
-                else:
-                    non_subtopics_words.append(add_word)
-        else:
-            subtopics_words[word.subtopic].append(add_word)
-    result = []
-    for topic in topics:
-        topic_dump = {
-            'topic': topic,
-            'words_in_subtopics': subtopics_words,
-            'words_without_subtopic': non_subtopics_words
-        }
-        result.append(topic_dump)
-    return result
+    return user_words
 
 
-@user_router_v1.get("/words/study", response_model=List[UserWordDumpSchema], tags=["User Words"])
+@user_router_v1.get("/words/study", response_model=UserWordDumpSchema | None, tags=["User Words"])
 async def get_user_words_for_study(user_id: str,
                                    user_words_service: Annotated[UserWordService, Depends(user_word_service_fabric)],
                                    topic_id: int | None = None):
     words_for_study = await user_words_service.get_user_words_for_study(user_id=user_id, topic_id=topic_id)
     if not words_for_study:
-        return []
+        return None
     return words_for_study
 
 
-@user_router_v1.post("/words/study", response_model=WordsIdsSchema, tags=["User Words"])
-async def complete_user_words_learning(user_id: str, schema: WordsIdsSchema, user_words_service: Annotated[
+@user_router_v1.post("/words/study", response_model=WordIdSchema, tags=["User Words"])
+async def complete_user_words_learning(user_id: str, schema: WordIdSchema, user_words_service: Annotated[
     UserWordService, Depends(user_word_service_fabric)]):
-    await user_words_service.update_progress_word(user_id=user_id, words_ids=schema.words_ids)
+    await user_words_service.update_progress_word(user_id=user_id, word_id=schema.word_id)
     return schema
 
 

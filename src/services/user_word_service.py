@@ -1,5 +1,6 @@
 import logging
 from datetime import datetime, date, timedelta
+from typing import Dict, List, Tuple
 
 from sqlalchemy import cast, Date
 
@@ -39,20 +40,22 @@ class UserWordService:
             else:
                 user_words = await self.repo.get_all_by_filter(
                     [UserWord.user_id == user_id], UserWord.progress.desc())
-            return user_words
+            return user_words[0]
         except BaseException as e:
             logger.info(f'[GET USER WORDS FOR STUDY] ERROR: {e}')
 
-    async def update_progress_word(self, user_id: str, words_ids: list[int]):
+    async def update_progress_word(self, user_id: str, word_id: List[int]):
         try:
             time_now = datetime.now()
-
-            for word_id in words_ids:
-                user_word = await self.repo.get_one([UserWord.user_id == user_id, UserWord.id == word_id])
-                print(user_word.word.enValue)
-                await self.repo.update_one([UserWord.user_id == user_id, UserWord.id == word_id],
-                                           {'latest_study': time_now, 'progress': user_word.progress + 1,
-                                            'study_day': time_now + timedelta(days=1)})
+            user_word = await self.repo.get_one([UserWord.user_id == user_id, UserWord.id == word_id[0]])
+            print(word_id)
+            if user_word.progress != 0:
+                next_progress = user_word.progress * word_id[1]
+            else:
+                next_progress = word_id[1]
+            await self.repo.update_one([UserWord.user_id == user_id, UserWord.id == word_id[0]],
+                                       {'latest_study': time_now, 'progress': next_progress,
+                                        'study_day': time_now + timedelta(days=next_progress)})
         except BaseException as e:
             logger.info(f'[UPLOAD USER WORD] ERROR: {e}')
 

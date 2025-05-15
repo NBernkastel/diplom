@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional, Union, Dict, List, Tuple
 from datetime import datetime
 from pydantic import BaseModel, Field
 
@@ -16,15 +16,14 @@ class YoutubeLink(BaseModel):
     link: str = Field(examples=["https://www.youtube.com/shorts/of3729gHjNs?feature=share"])
 
 
-class WordsIdsSchema(BaseModel):
-    words_ids: list[int] = Field(examples=[[1, 2, 3]])
+class WordIdSchema(BaseModel):
+    word_id: List[int] = Field(examples=[1, 2])
 
 
 class WordDumpSchema(BaseModel):
     id: int = Field(examples=[1])
     enValue: str = Field(examples=["Apple"])
     ruValue: str = Field(examples=["Яблоко"])
-    topic: Optional[str] = Field(examples=["Fruit"])
     subtopic: Optional[str] = Field(examples=["Oranges"])
     audioLink: Optional[str] = Field(examples=["https://big-nose.ru:9100/uwords-voiceover/apple.mp3"], default=None)
     pictureLink: Optional[str] = Field(examples=["https://big-nose.ru:9100/uwords-picture/apple.jpg"], default=None)
@@ -39,6 +38,7 @@ class UserWordDumpSchema(BaseModel):
     progress: int = Field(examples=[2])
     study_day: datetime = Field(examples=["2024-05-26T10:10:21.520492"])
     id: int
+
     class Config:
         from_attributes = True
 
