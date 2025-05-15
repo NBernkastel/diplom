@@ -34,12 +34,11 @@ class WordDumpSchema(BaseModel):
 
 
 class UserWordDumpSchema(BaseModel):
-    topic: str = Field(examples=[1])
     word: WordDumpSchema
     user_id: str = Field(examples=["ijembbp53kbtSJ7FW3k68XQwJYp1"])
-    frequency: int = Field(examples=[7])
     progress: int = Field(examples=[2])
-
+    study_day: datetime = Field(examples=["2024-05-26T10:10:21.520492"])
+    id: int
     class Config:
         from_attributes = True
 

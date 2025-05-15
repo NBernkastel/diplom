@@ -70,7 +70,8 @@ async def get_user_words_for_study(user_id: str,
                                    user_words_service: Annotated[UserWordService, Depends(user_word_service_fabric)],
                                    topic_id: int | None = None):
     words_for_study = await user_words_service.get_user_words_for_study(user_id=user_id, topic_id=topic_id)
-
+    if not words_for_study:
+        return []
     return words_for_study
 
 

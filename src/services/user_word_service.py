@@ -1,5 +1,7 @@
 import logging
-from datetime import datetime
+from datetime import datetime, date, timedelta
+
+from sqlalchemy import cast, Date
 
 from src.config.instance import MINIO_BUCKET_VOICEOVER, MINIO_BUCKET_PICTURE
 from src.database.models import UserWord
@@ -31,7 +33,9 @@ class UserWordService:
     async def get_user_words_for_study(self, user_id: str, topic_id: int | None):
         try:
             if not topic_id:
-                user_words = await self.repo.get_all_by_filter([UserWord.user_id == user_id, UserWord.progress == 0], UserWord.latest_study.desc())
+                user_words = await self.repo.get_all_by_filter(
+                    [UserWord.user_id == user_id, cast(UserWord.study_day, Date) <= date.today()],
+                    UserWord.latest_study.desc())
             else:
                 user_words = await self.repo.get_all_by_filter(
                     [UserWord.user_id == user_id], UserWord.progress.desc())
@@ -42,14 +46,13 @@ class UserWordService:
     async def update_progress_word(self, user_id: str, words_ids: list[int]):
         try:
             time_now = datetime.now()
-            learned = 0
 
             for word_id in words_ids:
                 user_word = await self.repo.get_one([UserWord.user_id == user_id, UserWord.id == word_id])
-                if user_word.progress < 3:
-                    await self.repo.update_one([UserWord.user_id == user_id, UserWord.id == word_id],
-                                               {'latest_study': time_now, 'progress': user_word.progress + 1})
-                    learned += 1
+                print(user_word.word.enValue)
+                await self.repo.update_one([UserWord.user_id == user_id, UserWord.id == word_id],
+                                           {'latest_study': time_now, 'progress': user_word.progress + 1,
+                                            'study_day': time_now + timedelta(days=1)})
         except BaseException as e:
             logger.info(f'[UPLOAD USER WORD] ERROR: {e}')
 
@@ -65,6 +68,7 @@ class UserWordService:
 
             if not word:
                 topic_title = await topic_service.check_word(en_value)
+                logger.info('cheked')
                 logger.info(f"[UPLOAD USER WORD] topic_title: {topic_title}")
 
                 subtopic_title = await subtopic_service.check_word(en_value)

@@ -2,6 +2,8 @@ from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 
 from src.database.db_config import Base
+from datetime import date, timedelta, datetime
+
 
 class User(Base):
     __tablename__ = 'user'
@@ -45,5 +47,5 @@ class UserWord(Base):
     user_id = Column(String)
     progress = Column(Integer, default=0)
     latest_study = Column(DateTime)
-
+    study_day = Column(DateTime, default=datetime.now())
     word = relationship("Word", back_populates='userWords', lazy='selectin')
