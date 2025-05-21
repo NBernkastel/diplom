@@ -1,6 +1,6 @@
 from src.database.chroma_config import topic_collection, subtopic_collection
 from src.utils.repository import SQLAlchemyRepository, ChromaRepository
-from src.database.models import UserWord, Word, Topic, SubTopic
+from src.database.models import UserWord, Word, Topic, SubTopic, User
 
 
 class UserWordRepository(SQLAlchemyRepository):
@@ -19,3 +19,6 @@ class TopicRepository(ChromaRepository):
 class SubtopicRepository(ChromaRepository):
     collection = subtopic_collection
     model = SubTopic
+
+class UserRepository(SQLAlchemyRepository):
+    model = User

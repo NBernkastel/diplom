@@ -1,7 +1,7 @@
 import logging
 import string
 from deep_translator.google import GoogleTranslator
-from src.services.services_config import ma, STOPWORDS
+from src.services.services_config import ma
 
 logger = logging.getLogger("[SERVICES FILE]")
 logging.basicConfig(level=logging.INFO)
@@ -12,7 +12,7 @@ class TextService:
     def get_frequency_dict(text: str) -> dict:
         text_without_spec_chars = TextService.remove_spec_chars(text=text)
 
-        words = TextService.remove_stop_words(text=text_without_spec_chars)
+        words = [word for word in text_without_spec_chars.split()]
 
         norm_words = TextService.normalize_words(words=words)
 
@@ -46,8 +46,6 @@ class TextService:
 
         return dict(sorted(freq_dict.items(), key=lambda x: x[1], reverse=True))
 
-    def remove_stop_words(text: str) -> list[str]:
-        return [word for word in text.split() if word not in STOPWORDS]
 
     @staticmethod
     def translate(words: dict, from_lang: str, to_lang: str) -> list[dict]:

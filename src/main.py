@@ -1,22 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src.routers.card_router import card_router_v1
 from src.routers.topic_router import topic_router_v1
 from src.routers.user_router import user_router_v1
 
-
-tags_metadata = [
-    {
-        "name": "User Words",
-        "description": "Operations with user's words",
-    }
-]
-
-app = FastAPI(
-    title="UWords FastAPI",
-    description="API of UWords - application for learning English",
-    openapi_tags=tags_metadata
-)
+app = FastAPI()
 
 origins = [
     "http://localhost:5173",
@@ -36,4 +25,5 @@ app.add_middleware(
 app.include_router(user_router_v1)
 app.include_router(topic_router_v1)
 
+app.include_router(card_router_v1)
 

@@ -2,7 +2,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 
 from src.database.db_config import Base
-from datetime import date, timedelta, datetime
+from datetime import datetime
 
 
 class User(Base):
@@ -44,7 +44,7 @@ class UserWord(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     word_id = Column(Integer, ForeignKey(Word.id))
-    user_id = Column(String)
+    user_id = Column(Integer, ForeignKey(User.chat_id, ondelete="CASCADE"))
     progress = Column(Integer, default=0)
     latest_study = Column(DateTime)
     study_day = Column(DateTime, default=datetime.now())

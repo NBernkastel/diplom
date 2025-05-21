@@ -1,32 +1,36 @@
 from pathlib import Path
-from typing import Optional, Union, Dict, List, Tuple
+from typing import Optional, Union, List
 from datetime import datetime
 from pydantic import BaseModel, Field
 
 
 class Audio(BaseModel):
-    filename: str = Field(examples=["audio_2024-05-21_23-48-47.ogg"])
-    extension: str = Field(examples=[".ogg"])
-    filepath: Union[str, Path] = Field(
-        examples=["audio_transfer/audio_6515bf33-e63c-4493-b29d-55f2b70a892d_converted.wav"])
-    uploaded_at: datetime = Field(examples=["2024-05-26T10:10:21.520492"])
+    filename: str
+    extension: str
+    filepath: Union[str, Path]
+    uploaded_at: datetime
 
 
-class YoutubeLink(BaseModel):
-    link: str = Field(examples=["https://www.youtube.com/shorts/of3729gHjNs?feature=share"])
+class UserCreateSchema(BaseModel):
+    chat_id: int
+
+
+class UserUpdateSchema(BaseModel):
+    difficulty: int
+    new_card_per_day: int
 
 
 class WordIdSchema(BaseModel):
-    word_id: List[int] = Field(examples=[1, 2])
+    word_id: List[int]
 
 
 class WordDumpSchema(BaseModel):
-    id: int = Field(examples=[1])
-    enValue: str = Field(examples=["Apple"])
-    ruValue: str = Field(examples=["Яблоко"])
-    subtopic: Optional[str] = Field(examples=["Oranges"])
-    audioLink: Optional[str] = Field(examples=["https://big-nose.ru:9100/uwords-voiceover/apple.mp3"], default=None)
-    pictureLink: Optional[str] = Field(examples=["https://big-nose.ru:9100/uwords-picture/apple.jpg"], default=None)
+    id: int
+    enValue: str
+    ruValue: str
+    subtopic: Optional[str]
+    audioLink: Optional[str]
+    pictureLink: Optional[str]
 
     class Config:
         from_attributes = True
@@ -34,9 +38,9 @@ class WordDumpSchema(BaseModel):
 
 class UserWordDumpSchema(BaseModel):
     word: WordDumpSchema
-    user_id: str = Field(examples=["ijembbp53kbtSJ7FW3k68XQwJYp1"])
-    progress: int = Field(examples=[2])
-    study_day: datetime = Field(examples=["2024-05-26T10:10:21.520492"])
+    user_id: int
+    progress: int
+    study_day: datetime
     id: int
 
     class Config:
@@ -49,3 +53,8 @@ class Topic(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class CardData(BaseModel):
+    new_word: dict[str,str] = Field(examples=[{"enValue": "home", "ruValue": "gggg"}])
+    user_id: int

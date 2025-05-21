@@ -8,7 +8,6 @@ from io import BytesIO
 
 from gtts import gTTS
 from pydub import AudioSegment
-from pytube import YouTube
 from speech_recognition import AudioFile
 
 from src.config.instance import MINIO_BUCKET_VOICEOVER, MINIO_HOST, UPLOAD_DIR, MINIO_BUCKET_PICTURE
@@ -91,25 +90,6 @@ class AudioService:
         except Exception as e:
             logger.info(e)
             return ' '
-
-    @staticmethod
-    def upload_youtube_audio(link: str):
-        try:
-            video = YouTube(link)
-
-            stream = video.streams.filter(only_audio=True).first()
-
-            filename = f'audio_{uuid.uuid4()}.mp3'
-
-            download_path = UPLOAD_DIR / filename
-
-            stream.download(filename=download_path)
-
-            return download_path, filename, video.title
-
-        except Exception as e:
-            logger.info(e)
-            return None
 
     @staticmethod
     def upload_audio(path: str, user_id: str, user_word_service, word_service, topic_service, subtopic_service):
