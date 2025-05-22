@@ -5,7 +5,7 @@ from .instance import CELERY_BROKER_URL
 
 
 app = Celery(
-    "youwords_fastapi", 
+    "fastapi app",
     broker=CELERY_BROKER_URL, 
     backend=CELERY_BROKER_URL,
     include=['src.celery.tasks']

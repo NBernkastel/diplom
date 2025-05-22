@@ -39,7 +39,7 @@ class UserWordService:
                     UserWord.latest_study.desc())
             else:
                 user_words = await self.repo.get_all_by_filter(
-                    [UserWord.user_id == user_id], UserWord.progress.desc())
+                    [UserWord.user_id == user_id, cast(UserWord.study_day, Date) <= date.today()], UserWord.progress.desc())
                 user_words = [user_word for user_word in user_words if user_word.word.subtopic == topic_name]
             return user_words[0]
         except BaseException as e:
