@@ -65,11 +65,8 @@ class UserWordService:
         try:
             en_value = new_word.get('enValue', None)
             ru_value = new_word.get('ruValue', None)
-
-            is_new = False
-
+            is_new_card = False
             word = await word_service.get_word(en_value=en_value)
-
             if not word:
                 topic_title = await topic_service.check_word(en_value)
                 logger.info('cheked')
@@ -79,12 +76,12 @@ class UserWordService:
                 logger.info(f"[UPLOAD USER WORD] subtopic_title: {subtopic_title}")
                 word = await word_service.upload_new_word(en_value=en_value, ru_value=ru_value, topic_title=topic_title,
                                                           subtopic_title=subtopic_title)
-                is_new = True
+                is_new_card = True
             user_word = await self.get_user_word(user_id=user_id, word_id=word.id)
             if not user_word:
                 await self.repo.add_one({'word_id': word.id, 'user_id': user_id})
 
-            return is_new
+            return is_new_card
         except BaseException as e:
             logger.info(f'[UPLOAD USER WORD] ERROR: {e}')
 
@@ -94,19 +91,14 @@ class UserWordService:
             found_voiceover_bucket = mc.bucket_exists(MINIO_BUCKET_VOICEOVER)
             if not found_voiceover_bucket:
                 MinioUploader.create_bucket(MINIO_BUCKET_VOICEOVER)
-
             found_picture_bucket = mc.bucket_exists(MINIO_BUCKET_PICTURE)
             if not found_picture_bucket:
                 MinioUploader.create_bucket(MINIO_BUCKET_PICTURE)
-
             new_words = 0
-            all_words = len(user_words)
-
             for user_word in user_words:
                 is_new = await self.upload_user_word(user_word, user_id, word_service, topic_service, subtopic_service)
                 if is_new:
                     new_words += 1
-
             return True
 
         except BaseException as e:

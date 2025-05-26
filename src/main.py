@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src.routers.card_router import card_router_v1
 from src.routers.topic_router import topic_router_v1
 from src.routers.user_router import user_router_v1
+from src.routers.user_word_router import user_word_router_v1
 
 app = FastAPI()
 
@@ -24,6 +25,5 @@ app.add_middleware(
 
 app.include_router(user_router_v1)
 app.include_router(topic_router_v1)
-
+app.include_router(user_word_router_v1)
 app.include_router(card_router_v1)
-

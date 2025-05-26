@@ -12,7 +12,7 @@ class WordService:
     def __init__(self, repo: AbstractRepository):
         self.repo = repo
 
-    async def get_word(self, en_value: str) -> Word | None:
+    async def get_word(self, en_value: str):
         try:
             res = await self.repo.get_one([Word.enValue == en_value, ])
             return res
@@ -21,7 +21,7 @@ class WordService:
             logger.info(f'[GET WORD] ERROR: {e}')
             return None
 
-    async def upload_new_word(self, en_value: str, ru_value: str, topic_title: str, subtopic_title: str) -> Word | None:
+    async def upload_new_word(self, en_value: str, ru_value: str, topic_title: str, subtopic_title: str):
         try:
             audio_link = AudioService.word_to_speech(word=en_value)
             picture_link = AudioService.download_picture(word=en_value)
